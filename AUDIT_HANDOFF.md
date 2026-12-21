@@ -8,7 +8,7 @@ This document is for an independent reviewer of the Weir MVP. It collects:
 
 It is written by the party under review. Treat every statement here as a claim to check, not a finding. Where this document and the code disagree, the code is what runs.
 
-State reviewed: the uncommitted working tree of 2026-12-20. There is no git history yet. The CI workflow exists but has never run.
+State reviewed: the code as of commit `88ebce1` on `main` (2026-12-21), which holds the whole MVP. CI passed on it: [run 50719864535](https://github.com/boldizsarnagy0518/weir-stream-engine/actions/runs/50719864535).
 
 ## 1. How the code was produced
 
@@ -35,7 +35,7 @@ Hard constraints from the brief:
 - no paid services;
 - no system-level installs or accounts without approval;
 - stable Rust, with `unsafe` only when justified;
-- no commits or pushes yet;
+- no commits or pushes yet (lifted by the maintainer for the first push, 2026-12-21);
 - **no exactly-once claim** unless implemented and tested;
 - **no fabricated performance numbers**.
 
@@ -118,13 +118,14 @@ cargo build --release
 python -I tools/oracle_matrix.py --seeds 50
 ```
 
-The authors' results on Windows 11 (i5-1335U):
+The authors' results on Windows 11 (i5-1335U), and CI's on GitHub-hosted runners:
 
 | Command | Result |
 |---|---|
 | fmt, clippy | Clean |
 | `cargo test --workspace` | 81 tests pass. weir-core: 21 unit, 5 property. weir-runtime: 11 unit. weir-telemetry: 28 unit; integration: 3 backpressure, 4 CLI, 2 equivalence, 2 golden, 1 ground truth, 4 TCP. |
 | Oracle self-tests | 25 pass |
+| CI on `88ebce1` ([run](https://github.com/boldizsarnagy0518/weir-stream-engine/actions/runs/50719864535)) | All jobs passed: fmt, clippy and tests on `ubuntu-latest` and `windows-latest`; oracle self-tests and a 27-case matrix (3 seeds) on Ubuntu |
 | Oracle matrix | 450/450 cases match in 500 s. 3 configurations × 3 data profiles × 50 seeds, 4,000 events each; 1,808,841 lines in total, including 49,609 fully late, 3,016 partially late, 3,323 duplicate and 183,502 invalid. |
 
 `tools/oracle_matrix.py` keeps the folder of any failing case under `data/oracle_matrix/`. `oracle/compare.py` prints the differing records.
@@ -178,7 +179,7 @@ Caveats a reviewer should weigh:
 2. The sequential and pipelined modes use the same operator code, so the equivalence test shows the *runtime* adds no effect. It says nothing about operator correctness.
 3. The ground-truth tests check the engine against counts produced by the generator, which was written by the same author.
 4. The golden expected files were produced by the oracle and then checked by hand by the engine's author.
-5. All results come from Windows. Byte-identical output on Linux is expected but has not been shown.
+5. Apart from CI, all results come from one Windows machine. On Linux, CI shows that the tests and a 27-case oracle matrix pass. Byte-identical output across operating systems has not been shown: the Linux comparisons are record-level.
 6. No fuzzing of the decoder or line framing. The number-literal scanner in `schema.rs` (`number_literals_are_finite`) is custom code that runs on untrusted input.
 7. The TCP source's cancellation safety rests on an argument in comments (`tcp.rs`: `fill_buf` inside `select!`, sending outside it), checked only by the tests in `tests/tcp.rs`.
 8. The shutdown deadline (`join_until`) polls for thread completion. A stage that never finishes leaves a thread running until the process exits. The timeout itself is unit-tested in `stage.rs`, but the pipeline-level path that ends in exit code 4 has no test.
@@ -201,7 +202,7 @@ In suggested priority order:
 
 1. **Read `docs/SEMANTICS.md` against your own understanding of stream-processing semantics.** Disagreement there is the failure the differential tests cannot catch. Look closely at §4 (watermark), §5–§6 (window assignment and lateness, especially partially late readings), §7 (dedup horizon) and §8 (`seq_missing`, `stuck`).
 2. **Hand-derive a few outputs** from `crates/weir-telemetry/tests/golden/input.ndjson` (28 lines) and compare them with `golden/expected/`. `golden/README.md` describes the intent of each line.
-3. **Re-run everything in §7 on Linux**, and compare output files byte for byte with a Windows run of the same seed and configuration.
+3. **Run the full 450-case matrix on Linux** (CI runs 27 cases), and compare output files byte for byte with a Windows run of the same seed and configuration.
 4. **Try to break the decoder:** fuzz `weir_telemetry::schema::decode` and `weir_runtime::LineAssembler`. Also send hostile TCP input: very long lines, slow clients, many connections, abrupt disconnects.
 5. **Check the accounting invariant's power.** Introduce a deliberate loss, such as dropping one record in `window_loop`, and confirm that `invariant_holds` becomes false and the exit code is 3.
 6. **Review the concurrency code** in `weir-runtime/src/edge.rs`, `stage.rs` and `tcp.rs`, and the stage loops and shutdown in `weir-telemetry/src/pipeline.rs`:
@@ -214,5 +215,5 @@ In suggested priority order:
 ## 12. What the repository cannot show you
 
 - The conversation in which the requirements were set, and the private planning documents (roadmap, research, benchmark plan).
-- Any history of how the code evolved. There are no commits.
+- Any history of how the code evolved. The whole MVP is a single commit.
 - How well the maintainer understands the code. A separate learning plan exists outside this repository.

@@ -36,7 +36,10 @@ The list is kept honest on purpose. Each item says why it exists and what would 
 
 ## Verification limitations
 
-18. **CI has never run**, because there is no remote repository. All results come from one Windows 11 machine; Linux is untested. The minimum Rust version (1.85) is declared but has never been built.
+18. **Limited Linux coverage.**
+    - On Linux, only CI has run anything: unit and integration tests, and a 27-case oracle matrix ([run 50719864535](https://github.com/boldizsarnagy0518/weir-stream-engine/actions/runs/50719864535), passed).
+    - The full 450-case matrix, the benchmarks, and a byte-for-byte comparison of Windows and Linux output have not been run on Linux.
+    - CI uses the current stable Rust; the declared minimum version (1.85) has never been built.
 19. **The oracle covers file input only.** TCP correctness rests on the file-vs-TCP equivalence test and the TCP unit tests.
 20. **Both the engine and the oracle were written by AI agents** (the oracle by a separate agent, from the specification alone). A shared misreading of the specification would pass every differential test. The 30 ambiguities the oracle reported reduce this risk, but do not remove it.
 21. **`Summary::merge` is exact only when the sums are exactly representable.** It is unused in the MVP; its property test uses integer values.

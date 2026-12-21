@@ -1,5 +1,7 @@
 # Weir
 
+[![CI](https://github.com/boldizsarnagy0518/weir-stream-engine/actions/workflows/ci.yml/badge.svg)](https://github.com/boldizsarnagy0518/weir-stream-engine/actions/workflows/ci.yml)
+
 Weir is a small, single-process stream processor for industrial sensor telemetry, written in Rust. It reads newline-delimited JSON from a file or over TCP, rejects bad records with an exact reason, drops duplicates, groups readings into event-time windows, and writes window statistics, data-quality signals, alerts and every late or rejected record as JSON Lines files. Every input line is accounted for.
 
 It is a learning and portfolio project, built to show stream-processing fundamentals with a precise, tested contract. It is not a replacement for Flink, Kafka Streams or Arroyo.

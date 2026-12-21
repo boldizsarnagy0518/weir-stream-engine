@@ -11,7 +11,7 @@ Every number on this page comes from the raw files in `bench/results/`, produced
 | Toolchain | rustc 1.100.1, `cargo build --release` (default release profile: opt-level 3, no LTO, `codegen-units` default) |
 | Harness | Python 3.12.10, standard library only |
 | Binary SHA-256 | `3cda500ed4edea9301626fb28d44c8e260ae02d7b7c3ad4c8e9b0d93c90ee0e2` |
-| Code state | Built from the uncommitted working tree on 2026-12-20, before one later change: the accounting check gained two comparisons, run once at the end of a run. There is no commit to point to yet; the binary hash identifies the build. |
+| Code state | Built on 2026-12-20 from the working tree that became commit `88ebce1`. The commit differs from the benchmarked build in one change: the accounting check gained two comparisons, run once at the end of a run. The binary hash identifies the build. |
 | Not controlled | CPU frequency scaling, power plan, thermal state, background processes (the desktop session was in use), the antivirus scanner, which core types the OS scheduled threads on |
 
 ## Workloads
