@@ -42,6 +42,29 @@ struct Output {
     writer: BufWriter<File>,
 }
 
+/// Files an earlier run may have left in the output directory that this run might not
+/// rewrite. `accounting.json` and `metrics.json` are written only when a run succeeds,
+/// so after a failed run they would describe the earlier run while sitting next to this
+/// run's truncated outputs. `accepted.jsonl` is written only when it is enabled.
+const STALE_FILES: [&str; 3] = ["accounting.json", "metrics.json", "accepted.jsonl"];
+
+fn remove_stale_files(dir: &Path) -> io::Result<()> {
+    for name in STALE_FILES {
+        let path = dir.join(name);
+        match fs::remove_file(&path) {
+            Ok(()) => {}
+            Err(e) if e.kind() == io::ErrorKind::NotFound => {}
+            Err(e) => {
+                return Err(io::Error::new(
+                    e.kind(),
+                    format!("cannot remove {}: {e}", path.display()),
+                ));
+            }
+        }
+    }
+    Ok(())
+}
+
 impl Output {
     fn create(dir: &Path, name: &str) -> io::Result<Output> {
         let path = dir.join(name);
@@ -70,9 +93,11 @@ impl Output {
 }
 
 impl Sink {
-    /// Creates (or truncates) the output files in `dir`.
+    /// Creates (or truncates) the output files in `dir`, and removes the files of an
+    /// earlier run that this run would not rewrite (see [`STALE_FILES`]).
     pub fn create(dir: &Path, write_accepted: bool, record_latency: bool) -> io::Result<Sink> {
         fs::create_dir_all(dir)?;
+        remove_stale_files(dir)?;
         Ok(Sink {
             windows: Output::create(dir, "windows.jsonl")?,
             late: Output::create(dir, "late.jsonl")?,
