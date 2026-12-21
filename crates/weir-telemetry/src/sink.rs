@@ -13,6 +13,8 @@ use crate::records::SinkItem;
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
 pub struct SinkCounts {
     pub windows: u64,
+    /// The sum of `count` over the window records written: one per on-time assignment.
+    pub on_time_assignments: u64,
     pub late: u64,
     pub dead_letters: u64,
     pub duplicates: u64,
@@ -119,6 +121,7 @@ impl Sink {
         match item {
             SinkItem::Window(r) => {
                 self.counts.windows += 1;
+                self.counts.on_time_assignments += r.count;
                 self.windows.write(r)
             }
             SinkItem::Late(r) => {

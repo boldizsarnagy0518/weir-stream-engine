@@ -221,6 +221,15 @@ impl WindowOperator {
         self.write_accepted
     }
 
+    /// How many windows each accepted reading is assigned to, over all specs: each
+    /// spec contributes `size / slide` (SEMANTICS §6).
+    pub fn assignments_per_reading(&self) -> u64 {
+        self.specs
+            .iter()
+            .map(|s| s.windows.spec().windows_per_event().unsigned_abs())
+            .sum()
+    }
+
     /// Peak number of open windows per spec, in configuration order.
     pub fn peak_live_windows(&self) -> Vec<(Arc<str>, usize)> {
         self.specs

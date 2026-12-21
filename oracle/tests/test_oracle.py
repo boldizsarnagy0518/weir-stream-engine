@@ -505,12 +505,14 @@ class AlertsAndAccounting(OracleTestCase):
         out = run(lines)
         # lines_in 7 = dropped 0 + invalid 3 + duplicates 1 + accepted 3
         # accepted 3 = on_time 2 + fully_late 1
+        # accepted 3 x 1 window each = 2 on time (zeta and alpha [30,40)) + 1 late
         by_reason = dict.fromkeys(wo.REASONS, 0)
         by_reason.update(malformed_json=2, unknown_sensor=1)
         self.assertJsonEqual(out["accounting"], {
             "lines_in": 7, "dropped": 0, "invalid": 3, "invalid_by_reason": by_reason,
             "duplicates": 1, "accepted": 3, "on_time": 2, "fully_late": 1,
-            "partially_late": 0, "late_assignments": 1, "windows_emitted": 2,
+            "partially_late": 0, "late_assignments": 1, "on_time_assignments": 2,
+            "windows_emitted": 2,
             "alerts_emitted": 0, "invariant_holds": True})
         self.assertJsonEqual(out["device_summary"], [  # sorted by device_id
             {"device_id": "alpha", "accepted": 1, "on_time": 1, "partially_late": 0,

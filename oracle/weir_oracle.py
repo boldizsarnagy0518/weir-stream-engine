@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Weir oracle: an independent reference implementation of docs/SEMANTICS.md (v0.2).
+"""Weir oracle: an independent reference implementation of docs/SEMANTICS.md (v0.3).
 
 It was written from docs/SEMANTICS.md (v0.1) alone, without reading the engine's
 source, so that it cannot share the engine's bugs. The v0.2 changes (marked "v0.2"
-below) settle gaps the first pass reported; see README.md. It favours clarity over speed and uses
+below) settle gaps the first pass reported; the v0.3 change is the third accounting
+equation in `Oracle.finish`. See README.md. It favours clarity over speed and uses
 only the Python standard library. "§n" in comments refers to a SEMANTICS.md section.
 
 Usage:
@@ -541,15 +542,21 @@ class Oracle:
                    if self.devices[device_id]["accepted"] > 0]
         n, dropped = self.n, 0  # dropped is always 0 for the oracle (§12)
         invalid = sum(self.invalid_by_reason.values())
+        # §12: each accepted reading has size/slide assignments per spec; each one is
+        # late or counted in exactly one window record.
+        per_reading = sum(spec.size // spec.slide for spec in self.cfg.windows)
+        on_time_assignments = sum(w["count"] for w in self.out["windows"])
         accounting = {
             "lines_in": self.lines_in, "dropped": dropped, "invalid": invalid,
             "invalid_by_reason": dict(self.invalid_by_reason),
             **n,
+            "on_time_assignments": on_time_assignments,
             "windows_emitted": len(self.out["windows"]),
             "alerts_emitted": len(self.out["alerts"]),
             "invariant_holds": (
                 self.lines_in == dropped + invalid + n["duplicates"] + n["accepted"]
-                and n["accepted"] == n["on_time"] + n["fully_late"]),
+                and n["accepted"] == n["on_time"] + n["fully_late"]
+                and n["accepted"] * per_reading == on_time_assignments + n["late_assignments"]),
         }
         return {**self.out, "device_summary": summary, "accounting": accounting}
 

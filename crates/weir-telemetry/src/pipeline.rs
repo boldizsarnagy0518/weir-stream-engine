@@ -123,6 +123,7 @@ pub struct Accounting {
     pub fully_late: u64,
     pub partially_late: u64,
     pub late_assignments: u64,
+    pub on_time_assignments: u64,
     pub windows_emitted: u64,
     pub alerts_emitted: u64,
     pub invariant_holds: bool,
@@ -547,7 +548,14 @@ fn run_pipelined(config: &Config, options: RunOptions) -> Result<RunOutcome, Run
         sink: (sink_counts, latencies_ns),
     } = collect(source_result, ingest_result, window_result, sink_result)?;
 
-    let accounting = accounting(&source_report, &ingest, &windows, &sink_counts);
+    let accounting = accounting(
+        &source_report,
+        ingest.counts(),
+        windows.counts(),
+        &sink_counts,
+        windows.assignments_per_reading(),
+        windows.writes_accepted(),
+    );
     let metrics = Metrics {
         mode: "pipelined",
         input: input_description,
@@ -715,7 +723,14 @@ fn run_sequential(config: &Config, options: RunOptions) -> Result<RunOutcome, Ru
     write_all(&mut sink, &mut out)?;
     let (sink_counts, latencies_ns) = sink.finish().map_err(io_error("cannot write output"))?;
 
-    let accounting = accounting(&source_report, &ingest, &windows, &sink_counts);
+    let accounting = accounting(
+        &source_report,
+        ingest.counts(),
+        windows.counts(),
+        &sink_counts,
+        windows.assignments_per_reading(),
+        windows.writes_accepted(),
+    );
     let metrics = Metrics {
         mode: "sequential",
         input: input_description,
@@ -742,18 +757,26 @@ fn run_sequential(config: &Config, options: RunOptions) -> Result<RunOutcome, Ru
 // ---------------------------------------------------------------------------------
 
 /// Builds `accounting.json` from counts taken at *different* stages, so the invariant
-/// checks that nothing was lost or invented between them.
+/// checks that nothing was lost or invented between them. `per_reading` is the number
+/// of window assignments per accepted reading, and `writes_accepted` says whether
+/// `accepted.jsonl` is on.
 fn accounting(
     source: &SourceReport,
-    ingest: &Ingest,
-    windows: &WindowOperator,
+    i: &IngestCounts,
+    w: &WindowCounts,
     sink: &SinkCounts,
+    per_reading: u64,
+    writes_accepted: bool,
 ) -> Accounting {
-    let i = ingest.counts();
-    let w = windows.counts();
     let invalid = i.invalid();
     let conservation = source.lines == source.records_dropped + invalid + i.duplicates + i.accepted;
     let classification = i.accepted == w.on_time + w.fully_late;
+    // Every accepted reading is assigned to the same number of windows, and every
+    // assignment is either late (counted by T3) or one unit of `count` in a window
+    // record that reached the sink. This catches a reading lost inside T3, which the
+    // classification cannot: T3 counts a reading as on time without adding it anywhere.
+    let assignments = u128::from(i.accepted) * u128::from(per_reading)
+        == u128::from(sink.on_time_assignments) + u128::from(w.late_assignments);
     // Everything T2 produced reached T3, and everything T3 produced reached the sink.
     let delivery = w.accepted == i.accepted
         && w.duplicates == i.duplicates
@@ -764,7 +787,7 @@ fn accounting(
         && sink.alerts == w.alerts_emitted
         // One late record per reading with at least one late window (SEMANTICS §6).
         && sink.late == w.partially_late + w.fully_late
-        && sink.accepted == if windows.writes_accepted() { w.accepted } else { 0 };
+        && sink.accepted == if writes_accepted { w.accepted } else { 0 };
     Accounting {
         lines_in: source.lines,
         dropped: source.records_dropped,
@@ -776,9 +799,10 @@ fn accounting(
         fully_late: w.fully_late,
         partially_late: w.partially_late,
         late_assignments: w.late_assignments,
+        on_time_assignments: sink.on_time_assignments,
         windows_emitted: w.windows_emitted,
         alerts_emitted: w.alerts_emitted,
-        invariant_holds: conservation && classification && delivery,
+        invariant_holds: conservation && classification && assignments && delivery,
     }
 }
 
@@ -804,5 +828,60 @@ fn state_stats(ingest: &Ingest, windows: &WindowOperator) -> StateStats {
             .into_iter()
             .map(|(name, peak)| (name.to_string(), peak))
             .collect(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The counters of the golden run, as `accounting` receives them, and the number
+    /// of window assignments per reading.
+    fn golden() -> (Metrics, u64) {
+        let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/golden");
+        let config = Config::load(&dir.join("config.toml")).expect("golden config");
+        let out = std::env::temp_dir().join(format!("weir-unit-accounting-{}", std::process::id()));
+        let mut options = RunOptions::new(
+            Input::File(dir.join("input.ndjson")),
+            out,
+            Clock::Fixed(100_000),
+        );
+        options.mode = Mode::Sequential;
+        let outcome = run(&config, options).expect("golden run");
+        let per_reading = WindowOperator::new(&config)
+            .expect("operator")
+            .assignments_per_reading();
+        (outcome.metrics, per_reading)
+    }
+
+    fn holds(m: &Metrics, per_reading: u64) -> bool {
+        accounting(
+            &m.source,
+            &m.ingest,
+            &m.windowing,
+            &m.sink,
+            per_reading,
+            false,
+        )
+        .invariant_holds
+    }
+
+    #[test]
+    fn a_reading_lost_inside_the_window_stage_breaks_the_invariant() {
+        let (metrics, per_reading) = golden();
+        assert_eq!(per_reading, 3); // t10 contributes 1 window, s20 contributes 2
+        assert!(holds(&metrics, per_reading));
+
+        // T3 counted a reading as on time, but added it to no window: its three
+        // assignments are missing from the window records. Conservation and
+        // classification both still hold; only the assignment balance notices.
+        let mut lost = metrics.clone();
+        lost.sink.on_time_assignments -= 3;
+        assert!(!holds(&lost, per_reading));
+
+        // The same if T3 dropped one late assignment instead of counting it.
+        let mut uncounted = metrics;
+        uncounted.windowing.late_assignments -= 1;
+        assert!(!holds(&uncounted, per_reading));
     }
 }

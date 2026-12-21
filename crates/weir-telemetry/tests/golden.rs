@@ -128,6 +128,9 @@ fn hand_checked_facts() {
         (a.partially_late, a.fully_late, a.late_assignments),
         (3, 1, 9)
     );
+    // Each reading has 1 (t10) + 2 (s20) window assignments: 14 × 3 = 42 = 33 + 9.
+    // Per spec: t10 has 14 − 4 late = 10 on time, s20 has 28 − 5 late = 23 on time.
+    assert_eq!(a.on_time_assignments, 33);
 
     let windows = lines(&out, "windows.jsonl");
     let find = |name: &str, device: &str, sensor: &str, start: i64| {

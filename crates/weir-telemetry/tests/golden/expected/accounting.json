@@ -22,6 +22,7 @@
   "fully_late": 1,
   "partially_late": 3,
   "late_assignments": 9,
+  "on_time_assignments": 33,
   "windows_emitted": 18,
   "alerts_emitted": 3,
   "invariant_holds": true

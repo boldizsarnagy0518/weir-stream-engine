@@ -18,6 +18,10 @@ and those changes were made by the engine's author, so they are not independent:
   key that a later duplicate replaces (`_pairs`, `_nesting_depth`);
 - the `ValidationV02` tests cover these rules.
 
+Version 0.3 (§16) added `on_time_assignments` to `accounting.json` and a third
+equation to `invariant_holds` (`Oracle.finish`). That change was also made by the
+engine's author.
+
 Everything else is as the independent pass wrote it.
 
 ## Run it (from the `weir` directory)

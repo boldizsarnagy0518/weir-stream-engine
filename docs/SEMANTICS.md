@@ -1,10 +1,10 @@
-# Processing semantics (v0.2)
+# Processing semantics (v0.3)
 
 This is the contract that both the engine and the independent oracle (`oracle/`) implement. For file input, the two must produce the same outputs under the comparison policy in §13. Any difference is a bug in one of them, or a gap in this document.
 
 All times are integers in milliseconds since the Unix epoch (UTC). All counts are non-negative integers.
 
-Version 0.2 settles gaps that the first independent oracle pass reported; §15 lists the changes.
+Version 0.2 settled gaps that the first independent oracle pass reported (§15). Version 0.3 adds a third accounting equation after an independent review (§16).
 
 ## 1. Input framing
 
@@ -180,16 +180,21 @@ For TCP input, `offset` is replaced by `conn` in `late`, `dead_letters` and `dup
 ## 12. Accounting
 
 ```
-lines_in  = dropped + invalid + duplicates + accepted
-accepted  = on_time + fully_late
+lines_in      = dropped + invalid + duplicates + accepted
+accepted      = on_time + fully_late
+accepted × A  = on_time_assignments + late_assignments
 ```
+
+`A` is the number of windows each reading is assigned to: the sum of `size / slide` over all window specs, so 1 for each tumbling spec (§6). Every assignment is either late or on time, and every on-time assignment ends up in exactly one window record, where it adds 1 to `count` (§7, §8).
 
 `accounting.json` fields:
 - `lines_in`, `dropped`, `invalid`;
 - `invalid_by_reason`: an object with **all twelve** reasons from §3 as keys, including those with a count of 0;
 - `duplicates`, `accepted`, `on_time`, `fully_late`, `partially_late`, `late_assignments`;
+- `on_time_assignments`: the sum of `count` over all window records;
 - `windows_emitted`, `alerts_emitted`;
-- `invariant_holds` (boolean): both equations hold. The engine computes the terms at different stages (`lines_in` and `dropped` at the source, `invalid`, `duplicates` and `accepted` at ingest, the classification at the window stage) and also checks that every record each stage produced reached the next, so a lost record makes it `false`. The output files checked this way are dead letters, duplicates, windows, alerts, late records (one per reading in `partially_late` or `fully_late`) and, when enabled, accepted readings. Device summaries are not checked.
+- `invariant_holds` (boolean): all three equations hold. The engine computes the terms at different stages (`lines_in` and `dropped` at the source, `invalid`, `duplicates` and `accepted` at ingest, the classification and `late_assignments` at the window stage, `on_time_assignments` from the window records the sink wrote) and also checks that every record each stage produced reached the next, so a lost record makes it `false`. The output files checked this way are dead letters, duplicates, windows, alerts, late records (one per reading in `partially_late` or `fully_late`) and, when enabled, accepted readings. Device summaries are not checked.
+- The second equation cannot fail on its own, because a reading that is not fully late is counted as on time. The third one is what detects a reading that the window stage counted but added to no window.
 
 `dropped` counts records discarded by the `drop_newest` backpressure policy before validation. It is always 0 for the oracle and under the `block` policy.
 
@@ -250,3 +255,9 @@ Prompted by the first independent oracle pass, which reported 30 ambiguities. No
 - §6: negative window starts exist; `slide` must divide `size`.
 - §8–§10: exact `seq_missing`, number types in outputs, `device_summary.on_time` includes partially late readings, `max_lateness_ms` uses the watermark at arrival.
 - §12–§14: what `invariant_holds` checks, bit-exact float comparison with JSON types, valid configuration ranges, and the clock flag.
+
+## 16. Changes from v0.2
+
+Prompted by an independent review of the MVP (2026-12-21), which showed that a reading lost inside the window stage left `invariant_holds` true.
+
+- §12: the third equation, `accepted × A = on_time_assignments + late_assignments`, and the `on_time_assignments` field. No other output changes.
