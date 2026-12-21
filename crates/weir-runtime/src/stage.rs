@@ -6,6 +6,8 @@ use std::io;
 use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
 
+use tokio_util::sync::CancellationToken;
+
 /// A running stage: one named OS thread that returns a result when it finishes.
 #[derive(Debug)]
 pub struct StageHandle<R> {
@@ -54,6 +56,52 @@ where
         name: name.to_string(),
         handle,
     })
+}
+
+/// Like [`spawn_stage`], but cancels `on_failure` as soon as the stage returns an error
+/// or panics.
+///
+/// A pipeline passes the token its source watches. A stage that fails drops its
+/// channels, so the stages next to it notice when they next send or receive. A source
+/// that is waiting for input does neither: a quiet TCP listener would keep the run
+/// alive, with nothing to read, until a client sent another line. Cancelling the token
+/// stops it at once.
+pub fn spawn_stage_cancel_on_failure<T, E, F>(
+    name: &str,
+    on_failure: CancellationToken,
+    body: F,
+) -> io::Result<StageHandle<Result<T, E>>>
+where
+    F: FnOnce() -> Result<T, E> + Send + 'static,
+    T: Send + 'static,
+    E: Send + 'static,
+{
+    spawn_stage(name, move || {
+        // Dropped at the end of this closure, including while a panic unwinds.
+        let guard = CancelOnDrop(Some(on_failure));
+        let result = body();
+        if result.is_ok() {
+            guard.disarm();
+        }
+        result
+    })
+}
+
+/// Cancels its token when dropped, unless [`CancelOnDrop::disarm`] took the token first.
+struct CancelOnDrop(Option<CancellationToken>);
+
+impl CancelOnDrop {
+    fn disarm(mut self) {
+        self.0 = None;
+    }
+}
+
+impl Drop for CancelOnDrop {
+    fn drop(&mut self) {
+        if let Some(token) = self.0.take() {
+            token.cancel();
+        }
+    }
 }
 
 impl<R> StageHandle<R> {
@@ -113,6 +161,35 @@ mod tests {
             }
             other => panic!("unexpected: {other:?}"),
         }
+    }
+
+    #[test]
+    fn a_failing_stage_cancels_the_token() {
+        let token = CancellationToken::new();
+        let stage = spawn_stage_cancel_on_failure("fails", token.clone(), || Err::<(), _>("io"));
+        assert!(matches!(stage.map(StageHandle::join), Ok(Ok(Err("io")))));
+        assert!(token.is_cancelled());
+    }
+
+    #[test]
+    fn a_panicking_stage_cancels_the_token() {
+        let token = CancellationToken::new();
+        let stage = spawn_stage_cancel_on_failure("boom", token.clone(), || -> Result<(), ()> {
+            panic!("bad state")
+        });
+        assert!(matches!(
+            stage.map(StageHandle::join),
+            Ok(Err(JoinError::Panicked { .. }))
+        ));
+        assert!(token.is_cancelled());
+    }
+
+    #[test]
+    fn a_successful_stage_leaves_the_token_alone() {
+        let token = CancellationToken::new();
+        let stage = spawn_stage_cancel_on_failure("ok", token.clone(), || Ok::<_, ()>(7));
+        assert!(matches!(stage.map(StageHandle::join), Ok(Ok(Ok(7)))));
+        assert!(!token.is_cancelled());
     }
 
     #[test]

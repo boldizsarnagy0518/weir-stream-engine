@@ -8,7 +8,8 @@
 //! - [`edge`]: a bounded channel with a backpressure policy and metrics;
 //! - [`LineAssembler`] and [`LineReader`]: bounded line framing with positions;
 //! - [`run_file_source`] and [`run_tcp_source`]: the two input sources;
-//! - [`spawn_stage`]: a named stage thread with panic and timeout handling;
+//! - [`spawn_stage`]: a named stage thread with panic and timeout handling, and
+//!   [`spawn_stage_cancel_on_failure`], which also stops the source when the stage fails;
 //! - [`Clock`]: where ingest times come from.
 //!
 //! Threading model (ADR 0001): every operator stage is a dedicated OS thread running a
@@ -31,7 +32,7 @@ pub use message::Message;
 pub use source::{
     FileSourceOptions, Position, RawLine, SourceError, SourceReport, run_file_source,
 };
-pub use stage::{JoinError, StageHandle, spawn_stage};
+pub use stage::{JoinError, StageHandle, spawn_stage, spawn_stage_cancel_on_failure};
 pub use tcp::{TcpSourceOptions, run_tcp_source};
 
 /// Re-exported so callers can create and cancel the shutdown token without depending

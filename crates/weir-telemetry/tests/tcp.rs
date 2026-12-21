@@ -9,7 +9,7 @@ use std::net::{SocketAddr, TcpStream};
 use std::path::Path;
 use std::sync::mpsc;
 use std::thread::{self, JoinHandle};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use common::*;
 use weir_telemetry::config::Config;
@@ -24,6 +24,15 @@ struct Server {
 }
 
 fn start(cfg: Config, out: &Path, exit_after: Option<u64>) -> Server {
+    start_with(cfg, out, exit_after, |_| {})
+}
+
+fn start_with(
+    cfg: Config,
+    out: &Path,
+    exit_after: Option<u64>,
+    adjust: impl FnOnce(&mut RunOptions),
+) -> Server {
     let (tx, rx) = mpsc::channel();
     let input = Input::Tcp {
         listen: Some("127.0.0.1:0".to_string()),
@@ -31,7 +40,8 @@ fn start(cfg: Config, out: &Path, exit_after: Option<u64>) -> Server {
         handle_ctrl_c: false,
         bound: Some(tx),
     };
-    let options = RunOptions::new(input, out, CLOCK);
+    let mut options = RunOptions::new(input, out, CLOCK);
+    adjust(&mut options);
     let cancel = options.cancel.clone();
     let handle = thread::spawn(move || run(&cfg, options));
     let addr = rx
@@ -181,4 +191,40 @@ fn cancellation_flushes_what_was_already_read() {
     drop(stream);
     assert_eq!(outcome.accounting.accepted, 50);
     assert!(outcome.accounting.invariant_holds);
+}
+
+#[test]
+fn a_failed_stage_ends_the_run_while_clients_are_quiet() {
+    // The sink fails on its first record. The client then stays connected and sends
+    // nothing, so only the failure itself can end the run (audit finding F1).
+    let dir = temp_dir("tcp-stage-failure");
+    let server = start_with(config(""), &dir.join("out"), None, |options| {
+        options.sink_fail_after_records = Some(0);
+    });
+    let mut stream = TcpStream::connect(server.addr).expect("connect");
+    // A malformed line becomes a dead letter, which reaches the sink at once.
+    stream.write_all(b"not json\n").expect("write");
+    stream.flush().expect("flush");
+
+    let deadline = Instant::now() + Duration::from_secs(20);
+    while !server.handle.is_finished() {
+        if Instant::now() >= deadline {
+            server.cancel.cancel();
+            panic!("the run kept going after the sink had failed");
+        }
+        thread::sleep(Duration::from_millis(20));
+    }
+    let error = server
+        .handle
+        .join()
+        .expect("run thread")
+        .expect_err("the run fails");
+    drop(stream);
+    assert!(
+        matches!(&error, RunError::Stage { stage, .. } if stage == "sink"),
+        "{error}"
+    );
+    assert_eq!(error.exit_code(), 1);
+    // The caller's token is untouched: only the run's own child token was cancelled.
+    assert!(!server.cancel.is_cancelled());
 }

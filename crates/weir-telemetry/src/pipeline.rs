@@ -27,7 +27,7 @@ use weir_core::EventTime;
 use weir_runtime::{
     Backpressure, CancellationToken, Clock, EdgeReceiver, EdgeSender, EdgeStats, FileSourceOptions,
     JoinError, LineReader, Message, Position, RawLine, SourceError, SourceReport, TcpSourceOptions,
-    edge, run_file_source, run_tcp_source, spawn_stage,
+    edge, run_file_source, run_tcp_source, spawn_stage, spawn_stage_cancel_on_failure,
 };
 
 use crate::config::{BackpressureConfig, Config, ConfigError};
@@ -86,6 +86,10 @@ pub struct RunOptions {
     /// Test aid: the sink sleeps this long after every batch, to simulate a slow
     /// consumer and exercise backpressure.
     pub sink_delay_per_batch: Duration,
+    /// Test aid: the sink fails, as a failed write would, when it is about to write
+    /// record number `n + 1`. Pipelined mode only. Exercises the handling of a failed
+    /// stage.
+    pub sink_fail_after_records: Option<u64>,
     /// Record per-record latency at the sink (needs `output.write_accepted`).
     pub record_latency: bool,
     pub cancel: CancellationToken,
@@ -99,6 +103,7 @@ impl RunOptions {
             clock,
             mode: Mode::Pipelined,
             sink_delay_per_batch: Duration::ZERO,
+            sink_fail_after_records: None,
             record_latency: false,
             cancel: CancellationToken::new(),
         }
@@ -402,14 +407,22 @@ fn sink_loop(
     mut sink: Sink,
     mut input: EdgeReceiver<SinkItem>,
     delay_per_batch: Duration,
+    fail_after_records: Option<u64>,
 ) -> Result<(SinkCounts, Vec<u64>), StageError> {
+    let mut written = 0u64;
     loop {
         match input.recv_blocking() {
             None => return Err(StageError::UpstreamLost),
             Some(Message::Data(items)) => {
                 for item in &items {
+                    if fail_after_records == Some(written) {
+                        return Err(StageError::Failed(
+                            "simulated write failure (test aid)".to_string(),
+                        ));
+                    }
                     sink.write(item)
                         .map_err(|e| StageError::Failed(e.to_string()))?;
+                    written += 1;
                 }
                 if !delay_per_batch.is_zero() {
                     std::thread::sleep(delay_per_batch);
@@ -454,20 +467,28 @@ fn run_pipelined(config: &Config, options: RunOptions) -> Result<RunOutcome, Run
         window_tx.metrics(),
     ];
 
+    // The source stops when the caller cancels, or when a later stage fails. Without the
+    // second, a TCP source whose clients are quiet would not notice the failure.
+    // A child token, so a failure does not cancel the caller's token.
+    let stop = options.cancel.child_token();
+
     // Start from the end of the pipeline, so every consumer exists before its producer.
     let delay = options.sink_delay_per_batch;
-    let sink_stage =
-        spawn_stage("sink", move || sink_loop(sink, window_rx, delay)).map_err(spawn_error)?;
-    let window_stage = spawn_stage("windows", move || {
+    let fail_after = options.sink_fail_after_records;
+    let sink_stage = spawn_stage_cancel_on_failure("sink", stop.clone(), move || {
+        sink_loop(sink, window_rx, delay, fail_after)
+    })
+    .map_err(spawn_error)?;
+    let window_stage = spawn_stage_cancel_on_failure("windows", stop.clone(), move || {
         window_loop(windows, ingest_rx, window_tx, batch_max)
     })
     .map_err(spawn_error)?;
-    let ingest_stage = spawn_stage("ingest", move || {
+    let ingest_stage = spawn_stage_cancel_on_failure("ingest", stop.clone(), move || {
         ingest_loop(ingest, source_rx, ingest_tx, batch_max)
     })
     .map_err(spawn_error)?;
 
-    let cancel = options.cancel.clone();
+    let cancel = stop;
     let clock = options.clock;
     let max_line_bytes = p.max_line_bytes;
     let tcp = config.tcp.clone();
