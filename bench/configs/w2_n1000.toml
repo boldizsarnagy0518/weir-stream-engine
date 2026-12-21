@@ -1,0 +1,9 @@
+# Experiment E1: W2 with the watermark recomputed every 1000 accepted readings
+# (default 100), to measure what the flush-per-watermark-advance costs (ADR 0002).
+[time]
+watermark_every_n_records = 1000
+
+[[windows]]
+name = "1m"
+kind = "tumbling"
+size_ms = 60000

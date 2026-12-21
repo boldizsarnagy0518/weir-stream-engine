@@ -1,0 +1,13 @@
+{"line": 4, "offset": 361, "reason": "malformed_json", "raw": ""}
+{"line": 13, "offset": 1345, "reason": "key_budget", "raw": "{\"schema_version\":1,\"device_id\":\"fan-2\",\"sensor\":\"temperature\",\"ts_ms\":26000,\"seq\":1,\"value\":20,\"gateway_id\":\"gw\"}"}
+{"line": 15, "offset": 1574, "reason": "unsupported_schema_version", "raw": "{\"schema_version\":3,\"device_id\":\"fan-2\",\"sensor\":\"vibration\",\"ts_ms\":26000,\"seq\":11,\"value\":1,\"gateway_id\":\"gw\"}"}
+{"line": 16, "offset": 1687, "reason": "schema_mismatch", "raw": "{\"schema_version\":1,\"device_id\":\"fan-2\",\"sensor\":\"vibration\",\"ts_ms\":26000,\"seq\":\"11\",\"value\":1,\"gateway_id\":\"gw\"}"}
+{"line": 17, "offset": 1802, "reason": "empty_device_id", "raw": "{\"schema_version\":1,\"device_id\":\"\",\"sensor\":\"vibration\",\"ts_ms\":26000,\"seq\":11,\"value\":1,\"gateway_id\":\"gw\"}"}
+{"line": 18, "offset": 1910, "reason": "unknown_sensor", "raw": "{\"schema_version\":1,\"device_id\":\"fan-2\",\"sensor\":\"humidity\",\"ts_ms\":26000,\"seq\":11,\"value\":1,\"gateway_id\":\"gw\"}"}
+{"line": 19, "offset": 2022, "reason": "unit_mismatch", "raw": "{\"schema_version\":2,\"device_id\":\"pump-1\",\"sensor\":\"pressure\",\"event_time_ms\":26000,\"seq\":11,\"value\":1,\"unit\":\"psi\",\"gateway_id\":\"gw\"}"}
+{"line": 20, "offset": 2156, "reason": "out_of_range", "raw": "{\"schema_version\":1,\"device_id\":\"pump-1\",\"sensor\":\"pressure\",\"ts_ms\":26000,\"seq\":11,\"value\":401,\"gateway_id\":\"gw\"}"}
+{"line": 21, "offset": 2271, "reason": "timestamp_out_of_range", "raw": "{\"schema_version\":1,\"device_id\":\"pump-1\",\"sensor\":\"pressure\",\"ts_ms\":-5,\"seq\":11,\"value\":1,\"gateway_id\":\"gw\"}"}
+{"line": 22, "offset": 2381, "reason": "future_timestamp", "raw": "{\"schema_version\":1,\"device_id\":\"pump-1\",\"sensor\":\"pressure\",\"ts_ms\":200000,\"seq\":11,\"value\":1,\"gateway_id\":\"gw\"}"}
+{"line": 23, "offset": 2495, "reason": "line_too_long", "raw": "{\"schema_version\":1,\"device_id\":\"pump-1\",\"sensor\":\"pressure\",\"ts_ms\":26000,\"seq\":11,\"value\":1,\"gateway_id\":\"gw\",\"pad\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+{"line": 24, "offset": 2867, "reason": "invalid_utf8", "raw": "{\"schema_version\":1,\"device_id\":\"pump-1\",\"sensor\":\"pressure\",\"ts_ms\":26000,\"seq\":11,\"value\":1,\"gateway_id\":\"g\ufffdw\"}"}
+{"line": 25, "offset": 2981, "reason": "malformed_json", "raw": "{\"schema_version\":1,\"device_id\":\"pump-1\",\"sensor\":\"pressure\",\"ts_ms\":26000,\"seq\":11,\"value\":NaN,\"gateway_id\":\"gw\"}"}

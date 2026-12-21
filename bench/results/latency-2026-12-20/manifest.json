@@ -1,0 +1,15 @@
+{
+  "note": "written after the run, by hand-run script: the latency script did not write a manifest yet. The binary hash below was taken after the run; the binary was not rebuilt between the throughput and latency runs.",
+  "os": "Windows-11-10.0.26300-SP0",
+  "processor": "Intel64 Family 6 Model 186 Stepping 3, GenuineIntel",
+  "logical_cpus": 12,
+  "python": "3.12.10",
+  "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "binary_sha256": "3cda500ed4edea9301626fb28d44c8e260ae02d7b7c3ad4c8e9b0d93c90ee0e2",
+  "config": "bench/configs/w1.toml",
+  "config_sha256": "3f523f2f6be6e02ccff1056b3edebd4f2f25bdc7c9d6b6b2a822d1c803667ba4",
+  "rates": "10000,50000,100000,200000",
+  "reps": 3,
+  "duration_s": 10,
+  "warmup_s": 2
+}

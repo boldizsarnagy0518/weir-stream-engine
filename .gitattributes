@@ -1,0 +1,6 @@
+# Same line endings on Windows and Linux, so output and golden files compare byte for byte.
+* text=auto eol=lf
+
+# Fixtures are test input: keep their exact bytes (some deliberately use CRLF).
+**/tests/fixtures/** -text
+**/tests/golden/** -text

@@ -1,0 +1,31 @@
+# Oracle comparison config C: no disorder allowed (B = 0, L = 0), an uneven
+# watermark period, and a single tumbling window. Most disordered readings are late.
+[pipeline]
+max_line_bytes = 4096
+
+[time]
+max_out_of_orderness_ms = 0
+allowed_lateness_ms = 0
+watermark_every_n_records = 7
+max_future_skew_ms = 0
+
+[dedup]
+horizon_ms = 0
+
+[limits]
+max_keys = 100000
+
+[dq]
+stuck_min_samples = 2
+
+[[windows]]
+name = "5s"
+kind = "tumbling"
+size_ms = 5000
+
+[[alerts]]
+name = "temp_high"
+window = "5s"
+sensor = "temperature"
+metric = "max"
+above = 120.0

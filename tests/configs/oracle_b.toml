@@ -1,0 +1,45 @@
+# Oracle comparison config B: watermark after every reading, allowed lateness,
+# a short dedup horizon (some duplicates escape) and a key budget smaller than
+# the generated stream count (key_budget dead letters).
+[pipeline]
+max_line_bytes = 512
+
+[time]
+max_out_of_orderness_ms = 1000
+allowed_lateness_ms = 2000
+watermark_every_n_records = 1
+max_future_skew_ms = 60000
+
+[dedup]
+horizon_ms = 1500
+
+[limits]
+max_keys = 70
+
+[dq]
+stuck_min_samples = 3
+
+[[windows]]
+name = "10s"
+kind = "tumbling"
+size_ms = 10000
+
+[[windows]]
+name = "30s_by_10s"
+kind = "sliding"
+size_ms = 30000
+slide_ms = 10000
+
+[[alerts]]
+name = "flow_high"
+window = "10s"
+sensor = "flow"
+metric = "max"
+above = 300.0
+
+[[alerts]]
+name = "pressure_low"
+window = "30s_by_10s"
+sensor = "pressure"
+metric = "mean"
+below = 150

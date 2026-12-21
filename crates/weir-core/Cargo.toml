@@ -1,0 +1,16 @@
+[package]
+name = "weir-core"
+description = "Domain-independent event-time processing: watermarks, windows, aggregates, deduplication"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+proptest = "1.11.0"

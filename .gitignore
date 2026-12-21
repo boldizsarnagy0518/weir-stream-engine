@@ -1,0 +1,8 @@
+/target
+# Generated data and run outputs (weir gen, benchmarks, oracle matrix). Hand-written
+# fixtures live under crates/*/tests/golden/; raw benchmark results under bench/results/.
+/data
+
+# Python bytecode (oracle, tools, bench)
+__pycache__/
+*.pyc

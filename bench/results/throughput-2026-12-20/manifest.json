@@ -1,0 +1,55 @@
+{
+  "started": "2026-12-20T23:39:41",
+  "os": "Windows-11-10.0.26300-SP0",
+  "cpu": "13th Gen Intel(R) Core(TM) i5-1335U",
+  "logical_cpus": 12,
+  "memory_bytes": 16770383872,
+  "python": "3.12.10",
+  "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "binary": "target\\release\\weir.exe",
+  "binary_sha256": "3cda500ed4edea9301626fb28d44c8e260ae02d7b7c3ad4c8e9b0d93c90ee0e2",
+  "events": 1000000,
+  "devices": 1000,
+  "seed": 42,
+  "reps": 5,
+  "inputs": {
+    "clean": {
+      "file": "clean-1000000-1000-42.ndjson",
+      "bytes": 151023288,
+      "sha256": "419c7a78a4604b27cbb777440b3f7f59155234ef6fb4e1ead787b9722b35edf4"
+    },
+    "faulty": {
+      "file": "faulty-1000000-1000-42.ndjson",
+      "bytes": 155079958,
+      "sha256": "e3451892e3fb89b94c31ac0377a73ca81ed4bb5699d48e5ab24d26b97d28c63b"
+    }
+  },
+  "configs": {
+    "W1": {
+      "file": "w1.toml",
+      "sha256": "3f523f2f6be6e02ccff1056b3edebd4f2f25bdc7c9d6b6b2a822d1c803667ba4"
+    },
+    "W2": {
+      "file": "w2.toml",
+      "sha256": "4872c08faa29e96cee743dacad67cb325737ce69b0f2fd69189dbb2b3643c363"
+    },
+    "W3": {
+      "file": "w3.toml",
+      "sha256": "f02469e06c5f7bad9dc8c8b083299dad643942366487e06904a104ff91b133b9"
+    },
+    "W4": {
+      "file": "w3.toml",
+      "sha256": "f02469e06c5f7bad9dc8c8b083299dad643942366487e06904a104ff91b133b9"
+    },
+    "E1-N1": {
+      "file": "w2_n1.toml",
+      "sha256": "f155b955e16299c232e205e584c97faf359b28c19ae1c18c1aa33c6d6e046191"
+    },
+    "E1-N1000": {
+      "file": "w2_n1000.toml",
+      "sha256": "59895c5c50a7f3d68f3476ada8229377731aa05fdac62c07603a6e2edc727fd1"
+    }
+  },
+  "warmup_rounds": 1,
+  "method": "fresh process per run; interleaved order; unrecorded warm-up rounds first; wall time from Python perf_counter around the process and from the engine's own metrics.json"
+}

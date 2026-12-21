@@ -1,0 +1,22 @@
+# W3: 5-minute sliding aggregation with a 1-minute slide (each reading is in five
+# windows), data-quality fields and two alert rules. W4 uses this configuration
+# with the "faulty" data profile (disorder, duplicates, invalid lines).
+[[windows]]
+name = "5m_by_1m"
+kind = "sliding"
+size_ms = 300000
+slide_ms = 60000
+
+[[alerts]]
+name = "vibration_high"
+window = "5m_by_1m"
+sensor = "vibration"
+metric = "mean"
+above = 30.0
+
+[[alerts]]
+name = "temperature_low"
+window = "5m_by_1m"
+sensor = "temperature"
+metric = "min"
+below = 40.0

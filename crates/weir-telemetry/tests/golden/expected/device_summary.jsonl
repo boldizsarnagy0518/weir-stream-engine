@@ -1,0 +1,2 @@
+{"device_id": "fan-2", "accepted": 4, "on_time": 4, "partially_late": 0, "fully_late": 0, "late_assignments": 0, "duplicates": 0, "max_lateness_ms": null}
+{"device_id": "pump-1", "accepted": 10, "on_time": 9, "partially_late": 3, "fully_late": 1, "late_assignments": 9, "duplicates": 1, "max_lateness_ms": 22000}

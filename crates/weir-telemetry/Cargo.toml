@@ -1,0 +1,23 @@
+[package]
+name = "weir-telemetry"
+description = "Industrial telemetry domain for Weir: readings, validation and data-quality reports"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "weir"
+path = "src/main.rs"
+
+[dependencies]
+clap = { version = "4.6.10", features = ["derive"] }
+serde = { version = "1.0.230", features = ["derive", "rc"] }
+serde_json = { version = "1.0.157", features = ["arbitrary_precision"] }
+toml = "1.2.3"
+weir-core = { version = "0.0.0", path = "../weir-core" }
+weir-runtime = { version = "0.0.0", path = "../weir-runtime" }
+
+[lints]
+workspace = true

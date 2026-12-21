@@ -1,0 +1,46 @@
+# Oracle comparison config A: the defaults, written out in full (the oracle
+# requires every key of SEMANTICS.md §14).
+[pipeline]
+max_line_bytes = 4096
+batch_max_records = 512
+channel_capacity = 16
+
+[time]
+max_out_of_orderness_ms = 5000
+allowed_lateness_ms = 0
+watermark_every_n_records = 100
+max_future_skew_ms = 60000
+
+[dedup]
+horizon_ms = 60000
+
+[limits]
+max_keys = 100000
+
+[dq]
+stuck_min_samples = 5
+
+[[windows]]
+name = "1m"
+kind = "tumbling"
+size_ms = 60000
+
+[[windows]]
+name = "5m_by_1m"
+kind = "sliding"
+size_ms = 300000
+slide_ms = 60000
+
+[[alerts]]
+name = "vibration_high"
+window = "1m"
+sensor = "vibration"
+metric = "mean"
+above = 30.0
+
+[[alerts]]
+name = "temperature_low"
+window = "5m_by_1m"
+sensor = "temperature"
+metric = "min"
+below = 40.0

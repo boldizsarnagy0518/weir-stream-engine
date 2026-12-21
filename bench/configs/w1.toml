@@ -1,0 +1,4 @@
+# W1 pass-through: decode + validate + dedup + watermark, every accepted reading
+# written to accepted.jsonl. No windows. (BENCHMARK_PLAN workload W1.)
+[output]
+write_accepted = true

@@ -1,0 +1,44 @@
+# Golden-file configuration. Every key of docs/SEMANTICS.md §14 is set, because the
+# oracle reads them all. Clock for this fixture: fixed:100000.
+[pipeline]
+max_line_bytes = 300
+
+[time]
+max_out_of_orderness_ms = 0
+allowed_lateness_ms = 0
+watermark_every_n_records = 1
+max_future_skew_ms = 1000
+
+[dedup]
+horizon_ms = 10000
+
+[limits]
+max_keys = 3
+
+[dq]
+stuck_min_samples = 2
+
+[[windows]]
+name = "t10"
+kind = "tumbling"
+size_ms = 10000
+
+[[windows]]
+name = "s20"
+kind = "sliding"
+size_ms = 20000
+slide_ms = 10000
+
+[[alerts]]
+name = "vib_high"
+window = "t10"
+sensor = "vibration"
+metric = "max"
+above = 40.0
+
+[[alerts]]
+name = "pressure_low"
+window = "s20"
+sensor = "pressure"
+metric = "min"
+below = 11.0

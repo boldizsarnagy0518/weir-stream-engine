@@ -1,0 +1,5 @@
+# W2: 1-minute tumbling aggregation (keyed by device and sensor).
+[[windows]]
+name = "1m"
+kind = "tumbling"
+size_ms = 60000

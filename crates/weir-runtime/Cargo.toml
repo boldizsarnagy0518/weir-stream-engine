@@ -1,0 +1,17 @@
+[package]
+name = "weir-runtime"
+description = "Domain-independent runtime for Weir: bounded edges, backpressure, sources, stage threads, shutdown"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde = { version = "1.0.230", features = ["derive"] }
+tokio = { version = "1.55.0", default-features = false, features = ["rt", "net", "io-util", "sync", "macros", "time", "signal"] }
+tokio-util = "0.7.20"
+weir-core = { path = "../weir-core" }
+
+[lints]
+workspace = true

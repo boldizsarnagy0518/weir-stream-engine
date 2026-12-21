@@ -1,0 +1,57 @@
+# Weir configuration. Every key is optional: the values below are the defaults,
+# except [[windows]] and [[alerts]], which are empty unless configured.
+# docs/SEMANTICS.md defines what each key means.
+
+[pipeline]
+max_line_bytes = 4096
+batch_max_records = 512          # records per message on every edge
+channel_capacity = 16            # messages each edge can hold
+source_backpressure = "block"    # or "drop_newest": can lose records under load
+shutdown_timeout_ms = 10000      # how long stages may take to drain after the input ends
+
+[time]
+max_out_of_orderness_ms = 5000   # B: disorder the watermark waits for
+allowed_lateness_ms = 0          # L: how long a window stays open after W passes its end
+watermark_every_n_records = 100  # N: recompute W after every N accepted readings
+max_future_skew_ms = 60000       # event times later than ingest time + this are rejected
+
+[dedup]
+horizon_ms = 60000               # H: keys are forgotten once W is H past their event time
+
+[limits]
+max_keys = 100000                # distinct (device_id, sensor) streams per run
+
+[dq]
+stuck_min_samples = 5            # a window with this many equal values is "stuck"
+
+[output]
+write_accepted = false           # also write accepted.jsonl
+
+[tcp]
+listen = "127.0.0.1:7878"
+max_connections = 64
+
+[[windows]]
+name = "1m"
+kind = "tumbling"
+size_ms = 60000
+
+[[windows]]
+name = "5m_by_1m"
+kind = "sliding"
+size_ms = 300000
+slide_ms = 60000
+
+[[alerts]]
+name = "vibration_high"
+window = "1m"
+sensor = "vibration"
+metric = "mean"
+above = 30.0
+
+[[alerts]]
+name = "temperature_low"
+window = "5m_by_1m"
+sensor = "temperature"
+metric = "min"
+below = 40.0
