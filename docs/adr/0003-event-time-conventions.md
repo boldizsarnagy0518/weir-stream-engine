@@ -35,6 +35,10 @@ The answers must be reproducible: replaying the same file must give the same out
 - An idle stream does not hold the watermark back. Equally, there is no idle-source timeout: if *all* input stops, windows wait for more data or end of input.
 - Allowed lateness `L` keeps windows open longer, at the cost of later output. No retractions are emitted.
 
+## Amendment (2026-12-21)
+
+An independent review showed that the consequence above is wider than multi-connection TCP. The watermark is global across *devices*, so with file input too, a device whose clock runs ahead (within `max_future_skew_ms`) makes other devices' in-order readings late. The decision stands; LIMITATIONS and GUARANTEES now describe it this way.
+
 ## When to revisit
 
 - Multi-connection TCP ingestion becomes a real use case: add per-connection watermarks.

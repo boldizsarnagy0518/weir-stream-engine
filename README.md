@@ -11,7 +11,7 @@ It is a learning and portfolio project, built to show stream-processing fundamen
 ## What it does
 
 - **Validation:** two schema versions; 12 dead-letter reasons, checked in a fixed order (malformed JSON, out of range, future timestamp, too many streams, …).
-- **Deduplication** of `(device_id, sensor, seq)`, with a bounded, watermark-based memory.
+- **Deduplication** of `(device_id, sensor, seq)`, with memory bounded by a watermark-based horizon (bounded in event time, not in entries).
 - **Event time:**
   - bounded out-of-orderness watermarks;
   - tumbling and sliding windows aligned to the epoch;
@@ -26,7 +26,7 @@ The contract is written down in [docs/SEMANTICS.md](docs/SEMANTICS.md). It is ch
 
 ## Quick start
 
-Requires Rust 1.85 or newer. That is the declared minimum, matching the dependencies; it has been tested only with 1.100.1. Python 3.11+ is needed only for the oracle and the benchmark scripts.
+Requires Rust 1.85 or newer. That is the declared minimum, matching the dependencies; CI builds and tests with 1.85 and with the current stable. Python 3.11+ is needed only for the oracle and the benchmark scripts.
 
 ```sh
 cargo build --release
@@ -55,8 +55,10 @@ cargo build --release
 | `duplicates.jsonl` | Dropped duplicate |
 | `device_summary.jsonl` | Device: accepted, late, duplicates, largest lateness |
 | `accepted.jsonl` | Accepted reading (only if `output.write_accepted = true`) |
-| `accounting.json` | Line counts and whether the accounting invariant holds |
+| `accounting.json` | Line counts and whether the accounting invariant holds. Written only when the run completes |
 | `metrics.json` | Timing, queue statistics and state sizes (the only non-deterministic output) |
+
+Every run truncates the output files first and removes an earlier run's `accounting.json` and `metrics.json`, so after a failed run those two files are missing.
 
 ### Commands and exit codes
 

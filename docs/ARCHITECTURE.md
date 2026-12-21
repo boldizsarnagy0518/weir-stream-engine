@@ -56,7 +56,7 @@ flowchart TB
 | State | Owner | Bounded by |
 |---|---|---|
 | Admitted stream keys | `Ingest` (T2) | `limits.max_keys` |
-| Dedup entries | `Deduplicator` in T2 | Readings within `dedup.horizon_ms` behind the watermark |
+| Dedup entries | `Deduplicator` in T2 | Readings within `dedup.horizon_ms` behind the watermark. A bound in event time, not in entries: if the watermark stops, the table keeps growing |
 | Watermark generator | T2 | Constant |
 | Open windows | `KeyedWindows` per spec in T3 | Keys × windows that are not yet closed (`B`, `L`, window size) |
 | Device statistics | T3 | Number of devices (at most `max_keys`) |
@@ -70,9 +70,9 @@ No state is shared between threads; each stage owns its own. The only shared obj
 2. `pipeline::run` creates the edges and starts the stages from the sink backwards, so every consumer exists before its producer.
 3. The source reads until the input ends, the run is cancelled, or the configured number of TCP connections has closed. It then sends `EndOfStream`.
 4. T2 sends `Watermark(+∞)` and `EndOfStream`. T3 fires every window, emits device summaries, and forwards `EndOfStream`. T4 flushes its files.
-5. `main` joins the stages, the non-source stages with a deadline. It writes `accounting.json` and `metrics.json` and exits with code 0, or 3 if the accounting invariant fails.
+5. `main` joins the stages, the non-source stages with a deadline. That deadline also covers step 4, whose window flush grows with the number of open windows. It writes `accounting.json` and `metrics.json` and exits with code 0, or 3 if the accounting invariant fails.
 
-If a stage fails, its channels close. Neighbouring stages see a closed channel and stop. The run reports the root cause (exit code 1), not the knock-on errors.
+If a stage fails, its channels close. Neighbouring stages see a closed channel and stop. The failing stage also cancels the token the source watches (`spawn_stage_cancel_on_failure`), because a source that is waiting for input, such as a TCP listener with quiet clients, would otherwise only notice at its next send. The run reports the root cause (exit code 1), not the knock-on errors. It writes no `accounting.json` or `metrics.json`: the sink removes an earlier run's copies when it truncates the outputs, so these files exist only after a completed run.
 
 ## Sequential mode
 

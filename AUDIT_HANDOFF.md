@@ -10,6 +10,8 @@ It is written by the party under review. Treat every statement here as a claim t
 
 State reviewed: the code as of commit `88ebce1` on `main` (2026-12-21), which holds the whole MVP. CI passed on it: [run 50719864535](https://github.com/boldizsarnagy0518/weir-stream-engine/actions/runs/50719864535).
 
+> **Review status.** A first independent review of `88ebce1` was completed on 2026-12-21. The changes made after it are listed in `CHANGELOG.md`. The rest of this document still describes `88ebce1`: test counts, the minimum Rust version note in §7 and the weak points below were written before that review.
+
 ## 1. How the code was produced
 
 - **Code, tests, benchmark harness and documentation:** the code in `crates/`, the tests, the benchmark harness and the documentation were written by an AI coding assistant (Claude) in one extended session. The maintainer, a data engineer learning Rust, set the goals and constraints and approved the direction. The maintainer had not yet reviewed the code line by line when this document was written.

@@ -31,6 +31,7 @@ The project must show which one it does and account for every record.
 
 - Memory held in queues is bounded by capacity × batch size × record size per edge.
 - After the input ends, the stages only have to drain bounded queues, which is why a shutdown deadline (`pipeline.shutdown_timeout_ms`) is reasonable.
+  *Amendment (2026-12-21):* this is incomplete. After the queues drain, the window stage fires every open window, which takes time in proportion to the number of open windows, not to the queue capacity. An independent review hit the deadline this way (600,000 open windows, a 300 ms deadline). The deadline is kept; LIMITATIONS records the gap.
 - `drop_newest` breaks at-least-once delivery by design. GUARANTEES.md says so.
 - Tests use a deliberately slow sink. They check that `block` never drops and produces the same files as a sequential run, and that `drop_newest` drops records while the accounting invariant still holds.
 

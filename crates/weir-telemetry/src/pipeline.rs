@@ -534,7 +534,9 @@ fn run_pipelined(config: &Config, options: RunOptions) -> Result<RunOutcome, Run
     .map_err(spawn_error)?;
 
     // The source runs as long as there is input. Once it has finished, the remaining
-    // stages only have to drain bounded queues, so they get a deadline.
+    // stages drain the bounded queues and then fire every window still open, so they
+    // get a deadline. That last flush grows with the number of open windows, not with
+    // the queue capacity: `shutdown_timeout_ms` must allow for it (LIMITATIONS.md).
     let source_result = source_stage.join();
     let deadline = Instant::now() + Duration::from_millis(p.shutdown_timeout_ms);
     let ingest_result = ingest_stage.join_until(deadline);

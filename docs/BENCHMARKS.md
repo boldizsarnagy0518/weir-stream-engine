@@ -120,7 +120,7 @@ Input: `weir gen --events 1000000 --devices 1000 --seed 42`. That is 1,000 devic
    | 100 (W2) | 21,877 | — |
    | 1000 | 3,940 | +3.9% |
 
-   Every watermark advance flushes the current batch, so at N = 100 the effective batch is about 100 records, not 512. This measures the cost recorded in LIMITATIONS item 9. N also changes *when* windows fire, so it is a semantic setting, not a free tuning knob.
+   Every watermark advance flushes the current batch, so at N = 100 the effective batch is about 100 records, not 512. This measures the cost recorded in LIMITATIONS item 14. N also changes *when* windows fire, so it is a semantic setting, not a free tuning knob.
 5. **Peak working set was 73–82 MiB.** Dedup state peaked at about 260,000 entries. That matches 4,000 streams × (H + B = 65 s) × 1 reading/s. How much of the resident memory each structure uses was not measured.
 6. **Latency at 10k and 50k records/s:** median 27–34 µs, p99 0.11–0.16 ms. Within each rate, the three runs agree with each other.
 7. **Latency at 100k/s and above is unstable on this machine.** At 100k/s, p99 ranged from 0.37 ms to 6.3 ms across three runs. At 200k/s, one run of three fell behind its schedule (generator lag 808 ms) and is invalid as a steady-state measurement. The other two had p99 values of 1.4 and 2.2 ms. The pipeline's file throughput is about 290k lines/s, so 200k/s is close to saturation. The variance at 100k/s is unexplained. Scheduling on a hybrid CPU with uncontrolled background load is a plausible cause, not a verified one.
