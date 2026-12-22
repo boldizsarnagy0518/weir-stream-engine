@@ -39,8 +39,9 @@ This page states what Weir guarantees today, and how each claim is tested. Anyth
 
 ## Verification status
 
-The full checks (the 450-case oracle matrix, the 1M-line runs) were run on one Windows 11 machine. CI then ran on commit `88ebce1` ([run 50719864535](https://github.com/boldizsarnagy0518/weir-stream-engine/actions/runs/50719864535), 2026-12-21), and every job passed:
+The full checks were run on one Windows 11 machine: the 450-case oracle matrix most recently on 2026-12-22 on commit `5d91268` (450 of 450 cases match), the 1M-line benchmark runs on 2026-12-20 (BENCHMARKS.md). CI ran on `5d91268` as well ([run 50825692242](https://github.com/boldizsarnagy0518/weir-stream-engine/actions/runs/50825692242)), and every job passed:
 - fmt, clippy and `cargo test --workspace` on `ubuntu-latest` and `windows-latest`;
+- `cargo test --workspace` with Rust 1.85 on Ubuntu;
 - the oracle self-tests and a 27-case oracle matrix (3 seeds) on Ubuntu.
 
 The golden and oracle comparisons on Linux compare records, not raw bytes, so byte-identical output *across* operating systems has not been shown directly.

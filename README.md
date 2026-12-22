@@ -82,7 +82,7 @@ Configuration reference: [config/weir.toml](config/weir.toml) and SEMANTICS §14
 
 ## Performance (one laptop, measured)
 
-On a laptop i5-1335U under Windows 11, with 1M readings from 4,000 streams: about **290k lines/s** pass-through and **274k lines/s** with 5-minute sliding windows (median of 5 runs). Peak working set was 73–82 MiB. In-process latency at 50k records/s had a p99 of about 0.16 ms. The bottleneck is the parsing and validation stage.
+On 2026-12-20, on a laptop i5-1335U under Windows 11, with 1M readings from 4,000 streams: about **290k lines/s** pass-through and **274k lines/s** with 5-minute sliding windows (median of 5 runs). Peak working set was 73–82 MiB. In-process latency at 50k records/s had a p99 of about 0.16 ms. The bottleneck is the parsing and validation stage. The code has changed since; a paired check on 2026-12-22 showed no slowdown.
 
 Methodology, every raw run, and what the numbers do *not* show are in [docs/BENCHMARKS.md](docs/BENCHMARKS.md).
 
@@ -118,7 +118,7 @@ cargo fmt --all --check
 cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace                                  # unit, property, golden, equivalence, TCP, CLI tests
 python -I -m unittest discover -s oracle/tests          # oracle self-tests
-cargo build --release && python -I tools/oracle_matrix.py --seeds 50   # 450 differential cases, ~8 min
+cargo build --release && python -I tools/oracle_matrix.py --seeds 50   # 450 differential cases, 3-8 min
 ```
 
 ## Licence

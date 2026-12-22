@@ -34,6 +34,8 @@ Changes after the first independent review of the MVP (commit `88ebce1`, 2026-12
     - tests narrower than the guarantees.
   - Amendments to ADR 0003 (F4) and ADR 0005 (F3).
   - README and ARCHITECTURE wording on dedup memory (F8).
+- Final check of the documentation (2026-12-22): current CI run and matrix result in GUARANTEES and LIMITATIONS, the boundary the oracle matrix rarely hits (LIMITATIONS 28), and which function joins the stages (ARCHITECTURE).
+- BENCHMARKS: a paired regression check of `5d91268` against `88ebce1`. The results of 2026-12-20 are unchanged.
 
 ### Not changed (decisions for a later phase)
 Per-source or per-device watermarks (F4), a device epoch in the dedup key (F9), a per-connection read timeout (F12), a progress-based shutdown deadline (F3) and framing buffered TCP bytes on a stop (F7). The weaker tests behind F5 and F10 are left as learning exercises for the maintainer.

@@ -1,6 +1,6 @@
 # Benchmarks
 
-Every number on this page comes from the raw files in `bench/results/`, produced by the scripts in `bench/`. Nothing here was estimated or copied from elsewhere. The numbers describe **one laptop on one evening**, not Weir in general. No comparison with other systems was made, and none should be drawn from these figures.
+Every number on this page comes from the raw files in `bench/results/`, produced by the scripts in `bench/`. Nothing here was estimated or copied from elsewhere. The numbers describe **one laptop on one evening** (2026-12-20), not Weir in general. A later build was only compared with the earlier one, not measured again in absolute terms ([regression check](#regression-check-after-the-independent-review-2026-12-22)). No comparison with other systems was made, and none should be drawn from these figures.
 
 ## Environment
 
@@ -11,7 +11,7 @@ Every number on this page comes from the raw files in `bench/results/`, produced
 | Toolchain | rustc 1.100.1, `cargo build --release` (default release profile: opt-level 3, no LTO, `codegen-units` default) |
 | Harness | Python 3.12.10, standard library only |
 | Binary SHA-256 | `3cda500ed4edea9301626fb28d44c8e260ae02d7b7c3ad4c8e9b0d93c90ee0e2` |
-| Code state | Built on 2026-12-20 from the working tree that became commit `88ebce1`. The commit differs from the benchmarked build in one change: the accounting check gained two comparisons, run once at the end of a run. The binary hash identifies the build. |
+| Code state | Built on 2026-12-20 from the working tree that became commit `88ebce1`. The commit differs from the benchmarked build in one change: the accounting check gained two comparisons, run once at the end of a run. The fixes after the independent review (up to `5d91268`) came later and are not in this build. The binary hash identifies the build. |
 | Not controlled | CPU frequency scaling, power plan, thermal state, background processes (the desktop session was in use), the antivirus scanner, which core types the OS scheduled threads on |
 
 ## Workloads
@@ -124,6 +124,30 @@ Input: `weir gen --events 1000000 --devices 1000 --seed 42`. That is 1,000 devic
 5. **Peak working set was 73–82 MiB.** Dedup state peaked at about 260,000 entries. That matches 4,000 streams × (H + B = 65 s) × 1 reading/s. How much of the resident memory each structure uses was not measured.
 6. **Latency at 10k and 50k records/s:** median 27–34 µs, p99 0.11–0.16 ms. Within each rate, the three runs agree with each other.
 7. **Latency at 100k/s and above is unstable on this machine.** At 100k/s, p99 ranged from 0.37 ms to 6.3 ms across three runs. At 200k/s, one run of three fell behind its schedule (generator lag 808 ms) and is invalid as a steady-state measurement. The other two had p99 values of 1.4 and 2.2 ms. The pipeline's file throughput is about 290k lines/s, so 200k/s is close to saturation. The variance at 100k/s is unexplained. Scheduling on a hybrid CPU with uncontrolled background load is a plausible cause, not a verified one.
+
+## Regression check after the independent review (2026-12-22)
+
+**Question:** did the fixes made after the review (`88ebce1` → `5d91268`) slow the engine down? **This is not a new measurement of absolute speed.** Other software was using the laptop throughout, and the speed of the same build and workload varied by more than a factor of two within minutes, so these figures must not be compared with the tables above. For the same reason the 1M-line suite was started but not completed.
+
+**Method.** Both commits were built with the same toolchain (rustc 1.100.1) and run in turn with the scripts in `bench/`: 10 pairs per workload at 100,000 lines, order reversed every other pair, after one discarded round per build. Each ratio compares two runs made within seconds of each other. Raw data: `bench/results/paired-2026-12-22/`.
+
+| Build | Binary SHA-256 |
+|---|---|
+| `88ebce1` (rebuilt, so not the binary of 2026-12-20) | `fef6f2bef921a4561deed7456dda857c5c0818ccccddcf186d345ebb501fac43` |
+| `5d91268` | `99525414aabf244afd8a705d551d7e6e68791f75fe5dfd49466651d18b66898c` |
+
+| Workload | Throughput `5d91268` / `88ebce1`: median ratio | Range over 10 pairs | Pairs in which `5d91268` was faster |
+|---|---|---|---|
+| W1 | 0.943 | 0.74–1.39 | 4 |
+| W2 | 1.031 | 0.77–1.44 | 7 |
+| W3 | 0.983 | 0.94–1.14 | 3 |
+| W4 | 0.998 | 0.81–1.27 | 5 |
+| E1-N1 | 1.042 | 0.85–1.41 | 6 |
+| E1-N1000 | 1.010 | 0.98–1.38 | 6 |
+
+- **Throughput:** no slowdown is visible. The medians fall on both sides of 1, and the spread between pairs is much larger than any difference between the builds. A change of a few percent could not be detected this way.
+- **Peak working set:** the same for both builds, within 0.2 MiB per workload.
+- **Latency: inconclusive.** Of 6 runs per build at 10,000 and 50,000 records/s, `88ebce1` kept up with its schedule in 4 and `5d91268` in 1. With this load, that says little about either build. A longer repeat at 10,000/s the same afternoon (raw output not kept) did not separate them either. The latency figures of 2026-12-20 have not been confirmed for the current code.
 
 ## What these results do not show
 

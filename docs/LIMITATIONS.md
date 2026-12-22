@@ -42,7 +42,7 @@ The list is kept honest on purpose. Each item says why it exists and what would 
 ## Verification limitations
 
 23. **Limited Linux coverage.**
-    - On Linux, only CI has run anything: unit and integration tests, and a 27-case oracle matrix ([run 50719864535](https://github.com/boldizsarnagy0518/weir-stream-engine/actions/runs/50719864535), passed).
+    - On Linux, only CI has run anything: unit and integration tests, and a 27-case oracle matrix ([run 50825692242](https://github.com/boldizsarnagy0518/weir-stream-engine/actions/runs/50825692242) on commit `5d91268`, passed).
     - The full 450-case matrix, the benchmarks, and a byte-for-byte comparison of Windows and Linux output have not been run on Linux.
     - The declared minimum Rust version (1.85) is built and tested in CI on Ubuntu. Rust 1.85.1 also passed every test on Windows during the independent review. Clippy and rustfmt run only with the current stable.
 24. **The oracle covers file input only.** TCP correctness rests on the file-vs-TCP equivalence test and the TCP unit tests.
@@ -50,7 +50,7 @@ The list is kept honest on purpose. Each item says why it exists and what would 
 26. **`Summary::merge` is exact only when the sums are exactly representable.** It is unused in the MVP; its property test uses integer values.
 27. **No fuzzing.** The decoder has unit tests for every reason and edge case, but no coverage-guided fuzzing. *Candidate:* `cargo fuzz` on `schema::decode` and `LineAssembler`. That needs nightly Rust, so it would be a separate, optional job.
 
-28. **Some tests are narrower than the guarantees they support.** Six integration-test runs do not assert the accounting invariant, no test runs the CLI into exit code 3, and the ground-truth test does not exercise `key_budget`, duplicates near the dedup horizon, or sequence gaps. GUARANTEES (G1, G5) names them.
+28. **Some tests are narrower than the guarantees they support.** Six integration-test runs do not assert the accounting invariant, no test runs the CLI into exit code 3, and the ground-truth test does not exercise `key_budget`, duplicates near the dedup horizon, or sequence gaps. GUARANTEES (G1, G5) names them. The oracle matrix also rarely hits the exact closing boundary `W = end + L`: with `is_closed` changed from `>=` to `>`, the first case to fail is at seed 7, so CI's 3 seeds miss it. The unit test `window::tests::lateness_boundary` catches it.
 
 ## Unresolved engineering questions
 
@@ -58,4 +58,4 @@ The list is kept honest on purpose. Each item says why it exists and what would 
 - Per-connection or per-gateway watermarks? The gateway is the natural unit of disorder in the data.
 - Is exact dedup with a horizon still the right trade-off at a million keys (W5)?
 - Should late readings update windows (retractions), or is the side output enough for data-quality use?
-- Is carrying watermarks inside batches worth the extra complexity? This needs the E1/E8 experiments.
+- Is carrying watermarks inside batches worth the extra complexity? The cost of the current design is measured (item 14); the gain from the alternative is not.
