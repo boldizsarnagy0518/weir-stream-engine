@@ -1,10 +1,12 @@
 # Changelog
 
-The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow semantic versioning once there is a release.
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow [semantic versioning](https://semver.org/); while the version is 0.x, a minor release may change behaviour or formats.
 
 ## [Unreleased]
 
-Changes after the first independent review of the MVP (commit `88ebce1`, 2026-12-21). The review was done by another AI model; its findings are referred to as F1–F12.
+## [0.1.0] - 2026-12-22
+
+The first release: the MVP (milestone M0), listed under *Added*, and the changes made after its first independent review (commit `88ebce1`, 2026-12-21), listed first. The review was done by another AI model; its findings are referred to as F1–F12.
 
 ### Fixed
 - **A failed stage now ends a TCP run at once** (F1). Before, a source with quiet clients noticed a failed stage only when a client sent the next line, which in the review took 300 s. Every stage after the source now cancels the source's token when it fails or panics (`weir_runtime::spawn_stage_cancel_on_failure`). Test: `tcp.rs::a_failed_stage_ends_the_run_while_clients_are_quiet`.
@@ -40,9 +42,7 @@ Changes after the first independent review of the MVP (commit `88ebce1`, 2026-12
 ### Not changed (decisions for a later phase)
 Per-source or per-device watermarks (F4), a device epoch in the dedup key (F9), a per-connection read timeout (F12), a progress-based shutdown deadline (F3) and framing buffered TCP bytes on a stop (F7). The weaker tests behind F5 and F10 are left as learning exercises for the maintainer.
 
-## MVP (milestone M0)
-
-### Added
+### Added (the MVP, milestone M0)
 - `weir-core`: event time, a bounded-out-of-orderness watermark generator, tumbling and sliding window assignment, keyed window state with lateness and firing, the `Summary` aggregate, and exact dedup with a watermark horizon. Std only; unit and property tests.
 - `weir-runtime`: in-band `Message` (data, watermark, end-of-stream); bounded edges with `block` and `drop_newest` policies and metrics; bounded line framing; a file source; a TCP source (Tokio) with a connection limit and cancellation; stage threads with panic and timeout handling; a fixed or wall clock.
 - `weir-telemetry`:

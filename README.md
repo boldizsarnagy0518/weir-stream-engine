@@ -6,7 +6,7 @@ Weir is a small, single-process stream processor for industrial sensor telemetry
 
 It is a learning and portfolio project, built to show stream-processing fundamentals with a precise, tested contract. It is not a replacement for Flink, Kafka Streams or Arroyo.
 
-> **Status:** MVP (milestone M0). Single machine, no durability, no exactly-once. See [Guarantees](docs/GUARANTEES.md) and [Limitations](docs/LIMITATIONS.md).
+> **Status:** v0.1.0, the MVP (milestone M0). Single machine, no durability, no exactly-once. See [Guarantees](docs/GUARANTEES.md) and [Limitations](docs/LIMITATIONS.md).
 
 ## What it does
 
