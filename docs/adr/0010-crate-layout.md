@@ -2,7 +2,7 @@
 
 - **Status:** accepted
 - **Date:** 2026-12-20
-- **Decided by:** written during the MVP implementation; to be reviewed by the maintainer
+- **Decided by:** written during the MVP implementation; reviewed by the maintainer
 
 ## Context
 

@@ -40,7 +40,7 @@ The first release: the MVP (milestone M0), listed under *Added*, and the changes
 - BENCHMARKS: a paired regression check of `5d91268` against `88ebce1`. The results of 2026-12-20 are unchanged.
 
 ### Not changed (decisions for a later phase)
-Per-source or per-device watermarks (F4), a device epoch in the dedup key (F9), a per-connection read timeout (F12), a progress-based shutdown deadline (F3) and framing buffered TCP bytes on a stop (F7). The weaker tests behind F5 and F10 are left as learning exercises for the maintainer.
+Per-source or per-device watermarks (F4), a device epoch in the dedup key (F9), a per-connection read timeout (F12), a progress-based shutdown deadline (F3) and framing buffered TCP bytes on a stop (F7). The weaker tests behind F5 and F10 are also unchanged (LIMITATIONS 28).
 
 ### Added (the MVP, milestone M0)
 - `weir-core`: event time, a bounded-out-of-orderness watermark generator, tumbling and sliding window assignment, keyed window state with lateness and firing, the `Summary` aggregate, and exact dedup with a watermark horizon. Std only; unit and property tests.

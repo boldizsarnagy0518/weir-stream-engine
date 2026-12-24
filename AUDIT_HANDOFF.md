@@ -14,7 +14,7 @@ State reviewed: the code as of commit `88ebce1` on `main` (2026-12-21), which ho
 
 ## 1. How the code was produced
 
-- **Code, tests, benchmark harness and documentation:** the code in `crates/`, the tests, the benchmark harness and the documentation were written in one extended session. The maintainer, a data engineer learning Rust, set the goals and constraints and approved the direction. The maintainer had not yet reviewed the code line by line when this document was written.
+- **Code, tests, benchmark harness and documentation:** the code in `crates/`, the tests, the benchmark harness and the documentation were written in one extended session. The maintainer, a data engineer learning Rust, set the goals and constraints and approved the direction. The maintainer had not yet reviewed the code line by line when this document was written. The maintainer has reviewed the code since.
 - **The oracle:** `oracle/` was written separately, from `docs/SEMANTICS.md` v0.1 only, with no access to the engine's code. The engine's author then made the v0.2 changes to the oracle; `oracle/README.md` lists them. So the oracle is *partly* independent.
 - **Specification and tests share an author:** the specification (`docs/SEMANTICS.md`), the generator, the golden fixture and the hand-checked expected values were all written by the engine's author. Tests built from them are not independent of the engine's reading of the specification.
 
