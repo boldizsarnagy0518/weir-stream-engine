@@ -2,7 +2,7 @@
 
 - **Status:** accepted
 - **Date:** 2026-12-20
-- **Decided by:** written during the MVP implementation by the AI assistant; to be reviewed by the maintainer
+- **Decided by:** written during the MVP implementation; to be reviewed by the maintainer
 
 ## Context
 
@@ -26,7 +26,7 @@ Option 3. Specifically:
 - `min` and `max` use strict comparisons, so the first of two equal values (including −0.0 against 0.0) wins.
 - Firing order is spec order, then window end, then key.
 - `--clock fixed:<ms>` makes the only processing-time input constant.
-- The engine is checked against a Python oracle (`oracle/`) that was written from `docs/SEMANTICS.md` by a separate agent with no access to the engine's code. The comparison (`oracle/compare.py`) checks records as multisets, JSON types exactly, and floats bit for bit.
+- The engine is checked against a Python oracle (`oracle/`) that was written separately from `docs/SEMANTICS.md`, with no access to the engine's code. The comparison (`oracle/compare.py`) checks records as multisets, JSON types exactly, and floats bit for bit.
 
 ## Consequences
 

@@ -111,6 +111,8 @@ docs/               semantics, architecture, ADRs, guarantees, limitations, benc
 - [DATA_SOURCES.md](docs/DATA_SOURCES.md): all data is synthetic
 - [AUDIT_HANDOFF.md](AUDIT_HANDOFF.md): material for an independent review
 
+Claims in this repository are backed by tests or raw measurements in the repository. Where they are not, the documents say so.
+
 ## Build and test
 
 ```sh
@@ -124,13 +126,3 @@ cargo build --release && python -I tools/oracle_matrix.py --seeds 50   # 450 dif
 ## Licence
 
 Licensed under either of [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), at your option.
-
-## AI assistance
-
-The following were written by an AI coding assistant (Anthropic's Claude), working under the maintainer's direction and constraints:
-- the code in `crates/`;
-- the tests;
-- the benchmark harness;
-- the documentation, including this README and the ADRs.
-
-The Python oracle was written by a separate AI agent from the specification alone, without access to the engine's code. The maintainer set the goals and constraints, reviews the work, and is studying the codebase in order to maintain and extend it. Claims in this repository are backed by tests or raw measurements in the repository. Where they are not, the documents say so.

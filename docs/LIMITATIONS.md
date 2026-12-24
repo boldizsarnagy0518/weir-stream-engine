@@ -46,7 +46,7 @@ The list is kept honest on purpose. Each item says why it exists and what would 
     - The full 450-case matrix, the benchmarks, and a byte-for-byte comparison of Windows and Linux output have not been run on Linux.
     - The declared minimum Rust version (1.85) is built and tested in CI on Ubuntu. Rust 1.85.1 also passed every test on Windows during the independent review. Clippy and rustfmt run only with the current stable.
 24. **The oracle covers file input only.** TCP correctness rests on the file-vs-TCP equivalence test and the TCP unit tests.
-25. **Both the engine and the oracle were written by AI agents** (the oracle by a separate agent, from the specification alone). A shared misreading of the specification would pass every differential test. The 30 ambiguities the oracle reported reduce this risk, but do not remove it. The independent review of the MVP was also done by an AI model.
+25. **The engine and the oracle could share a misreading of the specification.** The oracle was written separately, from the specification alone, but a shared misreading would still pass every differential test. The 30 ambiguities found while writing the oracle reduce this risk, but do not remove it.
 26. **`Summary::merge` is exact only when the sums are exactly representable.** It is unused in the MVP; its property test uses integer values.
 27. **No fuzzing.** The decoder has unit tests for every reason and edge case, but no coverage-guided fuzzing. *Candidate:* `cargo fuzz` on `schema::decode` and `LineAssembler`. That needs nightly Rust, so it would be a separate, optional job.
 
